@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Weekly Timetable</title>
+
+  <style>
+    /* ==============================
+       THEME VARIABLES
+       ============================== */
+    :root {
+      --bg: #0f172a;
+      --card: #0b1220;
+      --text: #e6eef8;
+      --muted: #94a3b8;
+      --accent: #6ee7b7;
+      --accent-2: #60a5fa;
+      --glass: rgba(255, 255, 255, 0.05);
+      --glow: 0 0 22px rgba(110,231,183,0.4);
+    }
+    :root.light {
+      --bg: #f6f9ff;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --glass: rgba(0,0,0,0.05);
+      --glow: 0 0 14px rgba(96,165,250,0.4);
+    }
+
+    /* ==============================
+       BASE STYLES
+       ============================== */
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Poppins", "Inter", system-ui, sans-serif;
+      background: var(--bg);
+      transition: background 0.4s ease, color 0.4s ease;
+      color: var(--text);
+      padding: 28px;
+    }
+
+    .wrap { max-width: 1100px; margin: 0 auto; animation: fadeIn 0.8s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==============================
+       HEADER
+       ============================== */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      background: linear-gradient(90deg, rgba(96,165,250,0.12), rgba(110,231,183,0.1));
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: var(--glow);
+      backdrop-filter: blur(6px);
+    }
+
+    h1 {
+      font-size: 30px;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+    }
+
+    /* buttons */
+    .controls, #searchBox {
+      display: flex;
+      gap: 10px;
+    }
+
+    button, input {
+      background: var(--glass);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 500;
+      backdrop-filter: blur(4px);
+      transition: 0.25s ease;
+    }
+
+    button:hover {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      color: #0b1220;
+      transform: translateY(-2px);
+      box-shadow: var(--glow);
+    }
+
+    input {
+      width: 200px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent-2);
+      box-shadow: var(--glow);
+    }
+
+    /* ==============================
+       HEADER IMAGE
+       ============================== */
+    .header-img {
+      width: 100%;
+      max-height: 260px;
+      border-radius: 16px;
+      object-fit: cover;
+      margin: 25px 0;
+      box-shadow: var(--glow);
+    }
+
+    /* ==============================
+       CARD
+       ============================== */
+    .card {
+      background: var(--glass);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: var(--glow);
+      backdrop-filter: blur(10px);
+      transition: 0.3s ease;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    thead th {
+      padding: 14px 10px;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--accent-2);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      text-align: left;
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(6px);
+    }
+
+    /* highlight full day on hover */
+    thead th:hover,
+    tbody td:hover {
+      background: rgba(255,255,255,0.05);
+      transition: 0.3s ease;
+    }
+
+    tbody td {
+      padding: 12px 8px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    .time-col {
+      width: 100px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .slot {
+      display: block;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04);
+      transition: transform 0.25s ease, box-shadow 0.3s ease;
+    }
+
+    .slot:hover { transform: scale(1.03); box-shadow: var(--glow); }
+
+    /* subject colors */
+    .math  { background: rgba(96,165,250,0.15); }
+    .sci   { background: rgba(99,102,241,0.15); }
+    .eng   { background: rgba(110,231,183,0.15); }
+    .break { background: rgba(250,204,21,0.15); }
+
+    .subject { font-weight: 700; margin-bottom: 4px; }
+    .meta { font-size: 12px; color: var(--muted); }
+
+    /* ==============================
+       FOOTER
+       ============================== */
+    footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <!-- ==============================
+         HEADER
+         ============================== -->
+    <header>
+      <h1>🌟 Weekly Timetable</h1>
+
+      <div class="controls">
+        <input type="text" id="search" placeholder="Search subject…">
+        <button id="themeToggle">Light / Dark</button>
+        <button id="exportBtn">Export CSV</button>
+        <button id="printBtn">Print</button>
+      </div>
+    </header>
+
+    <!-- image -->
+    <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b" class="header-img">
+
+    <!-- ==============================
+         TIMETABLE
+         ============================== -->
+    <section class="card">
+      <table id="timetable">
+        <thead>
+          <tr>
+            <th class="time-col">Time</th>
+            <th>Monday</th>
+            <th>Tuesday</th>
+            <th>Wednesday</th>
+            <th>Thursday</th>
+            <th>Friday</th>
+            <th>Saturday</th>
+            <th>Sunday</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <td class="time-col">08:00 — 09:00</td>
+            <td><span class="slot math"><div class="subject">Math</div><div class="meta">Room 101 • Mr. Ali</div></span></td>
+            <td><span class="slot eng"><div class="subject">English</div><div class="meta">Room 202 • Ms. Sara</div></span></td>
+            <td><span class="slot sci"><div class="subject">Physics</div><div class="meta">Lab A • Dr. Khan</div></span></td>
+            <td><span class="slot math"><div class="subject">Algebra</div><div class="meta">Room 101 • Mr. Ali</div></span></td>
+            <td><span class="slot sci"><div class="subject">Biology</div><div class="meta">Room 203 • Ms. Noor</div></span></td>
+            <td><span class="slot break"><div class="subject">Club</div><div class="meta">Art Club • Room 5</div></span></td>
+            <td></td>
+          </tr>
+
+          <tr>
+            <td class="time-col">09:10 — 10:10</td>
+            <td><span class="slot eng"><div class="subject">English</div><div class="meta">Grammar • Ms. Sara</div></span></td>
+            <td><span class="slot math"><div class="subject">Geometry</div><div class="meta">Room 102 • Mr. Ali</div></span></td>
+            <td><span class="slot sci"><div class="subject">Chemistry</div><div class="meta">Lab B • Dr. Khan</div></span></td>
+            <td><span class="slot eng"><div class="subject">Reading</div><div class="meta">Library • Ms. Sara</div></span></td>
+            <td><span class="slot math"><div class="subject">Calculus</div><div class="meta">Room 102 • Mr. Ali</div></span></td>
+            <td></td><td></td>
+          </tr>
+
+          <tr>
+            <td class="time-col">10:20 — 11:00</td>
+            <td colspan="3"><span class="slot break"><div class="subject">Break / Assembly</div><div class="meta">Playground</div></span></td>
+            <td colspan="2"></td><td></td><td></td>
+          </tr>
+
+          <tr>
+            <td class="time-col">11:10 — 12:10</td>
+            <td><span class="slot sci"><div class="subject">Computer</div><div class="meta">Lab C • Instructor</div></span></td>
+            <td><span class="slot math"><div class="subject">Statistics</div><div class="meta">Room 103</div></span></td>
+            <td><span class="slot eng"><div class="subject">Writing</div><div class="meta">Room 202</div></span></td>
+            <td><span class="slot sci"><div class="subject">Physics</div><div class="meta">Lab A</div></span></td>
+            <td><span class="slot eng"><div class="subject">Media</div><div class="meta">AV Room</div></span></td>
+            <td></td><td></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>✨ Tip: Use CTRL+F or the search bar to find subjects quickly.</footer>
+  </div>
+
+  <!-- ==============================
+       JAVASCRIPT — NEW FEATURES
+       ============================== -->
+  <script>
+    /* Print */
+    document.getElementById("printBtn").onclick = () => window.print();
+
+    /* CSV Export */
+    document.getElementById("exportBtn").onclick = () => {
+      const table = document.getElementById("timetable");
+      const rows = [...table.querySelectorAll("tr")];
+      const csv = rows
+        .map(row => [...row.children].map(cell => `"${cell.innerText.trim()}"`).join(","))
+        .join("\n");
+
+      const blob = new Blob([csv], { type: "text/csv" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "timetable.csv";
+      link.click();
+    };
+
+    /* Light / Dark Mode Toggle */
+    const toggle = document.getElementById("themeToggle");
+    toggle.onclick = () => document.documentElement.classList.toggle("light");
+
+    /* Search Filter */
+    const search = document.getElementById("search");
+    search.addEventListener("input", () => {
+      const value = search.value.toLowerCase();
+      const slots = document.querySelectorAll(".slot");
+
+      slots.forEach(slot => {
+        const text = slot.innerText.toLowerCase();
+        slot.style.outline = text.includes(value) && value !== "" 
+          ? "2px solid var(--accent-2)" 
+          : "none";
+        slot.style.boxShadow = text.includes(value) && value !== "" 
+          ? "0 0 15px var(--accent-2)" 
+          : "none";
+      });
+    });
+  </script>
+
+</body>
+</html>
